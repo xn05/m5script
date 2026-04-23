@@ -137,10 +137,62 @@
 			margin-top: 6px;
 			line-height: 1.5;
 		}
+
+		.auth-wrap {
+			width: min(420px, 100%);
+			background: var(--panel);
+			border: 1px solid var(--line);
+			border-radius: 14px;
+			padding: 20px;
+			box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+		}
+
+		.auth-wrap h2 {
+			margin: 0 0 8px;
+			font-size: 1.2rem;
+		}
+
+		.auth-wrap p {
+			margin: 0 0 12px;
+		}
+
+		.auth-row {
+			display: grid;
+			gap: 8px;
+		}
+
+		input[type="password"] {
+			width: 100%;
+			height: 42px;
+			border: 1px solid #d1d5db;
+			border-radius: 8px;
+			padding: 0 10px;
+			font-size: 0.95rem;
+		}
+
+		.auth-error {
+			color: #b91c1c;
+			font-size: 0.9rem;
+			min-height: 1.1em;
+		}
+
+		.hidden {
+			display: none;
+		}
 	</style>
 </head>
 <body>
-	<main class="app">
+	<section id="authGate" class="auth-wrap">
+		<h2>Login Required</h2>
+		<p>Enter the password to open M5Script Engine.</p>
+		<form id="authForm" class="auth-row">
+			<input id="passwordInput" type="password" placeholder="Password" autocomplete="current-password" required />
+			<button class="primary" type="submit">Login</button>
+			<div id="authError" class="auth-error"></div>
+		</form>
+	</section>
+
+	<main id="app" class="app hidden">
 		<h1>M5Script Engine</h1>
 
 		<div class="grid">
@@ -170,6 +222,14 @@
 	</main>
 
 	<script>
+		const APP_PASSWORD = "x7N!2qK9vM#4";
+
+		const authGate = document.getElementById("authGate");
+		const authForm = document.getElementById("authForm");
+		const passwordInput = document.getElementById("passwordInput");
+		const authError = document.getElementById("authError");
+		const app = document.getElementById("app");
+
 		const ZWSP = "\u200B"; // 0
 		const ZWNJ = "\u200C"; // 1
 		const ZWJ = "\u200D";  // optional filler/ignored on decode
@@ -184,6 +244,24 @@
 		function setStatus(msg) {
 			status.textContent = msg;
 		}
+
+		function unlockApp() {
+			authGate.classList.add("hidden");
+			app.classList.remove("hidden");
+			passwordInput.value = "";
+			authError.textContent = "";
+		}
+
+		authForm.addEventListener("submit", (event) => {
+			event.preventDefault();
+			if (passwordInput.value === APP_PASSWORD) {
+				unlockApp();
+				return;
+			}
+
+			authError.textContent = "Incorrect password.";
+			passwordInput.select();
+		});
 
 		function bytesToBinary(bytes) {
 			return Array.from(bytes, (byte) => byte.toString(2).padStart(8, "0")).join("");
@@ -278,6 +356,8 @@
 		document.getElementById("decodeBtn").addEventListener("click", decodeMessage);
 		document.getElementById("copyPlain").addEventListener("click", () => copyFrom(plainText, "Plain text"));
 		document.getElementById("copyEncoded").addEventListener("click", () => copyFrom(encodedText, "Encoded text"));
+
+		passwordInput.focus();
 	</script>
 </body>
 </html>
